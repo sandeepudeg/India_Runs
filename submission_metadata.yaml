@@ -1,0 +1,74 @@
+# Redrob Hackathon — Submission Metadata
+#
+# Copied and filled in for Sandeep's submission
+
+# ============================================================================
+# Team identity
+# ============================================================================
+team_name: "Team Lonely_Wolf"  # Used in leaderboard and announcements
+
+primary_contact:
+  name: "Sandeep Udeg"
+  email: "sandeep.udeg@gmail.com"   # Used for all organizer communication
+  phone: "+91-7499027498"            # Used for outreach
+
+team_members:
+  - name: "Sandeep Udeg"
+    email: "sandeep.udeg@example.com"
+    role: "ML Engineer"
+
+# ============================================================================
+# Code and reproducibility
+# ============================================================================
+github_repo: "https://github.com/sandeepudeg/India_Runs"
+# Required. Must be reachable.
+sandbox_link: "https://huggingface.co/spaces/sandeepudeg/redrob-ranker"
+# Required. A working hosted environment where the ranker can be run.
+
+reproduce_command: "python rank.py --candidates ./candidates.jsonl --out ./submission.csv"
+# The single command that produces submission.csv from candidates.jsonl.
+
+# ============================================================================
+# Compute environment
+# ============================================================================
+compute:
+  platform: "Local Windows PC"
+  cpu_cores: 8
+  ram_gb: 16
+  python_version: "3.11.4"
+  os: "Windows 11"
+  uses_gpu_for_inference: false                 # Must be false
+  has_network_during_ranking: false             # Must be false
+  pre_computation_required: true                # Pre-computation of candidate embeddings
+  pre_computation_time_minutes: 5
+
+# ============================================================================
+# AI tools declaration
+# ============================================================================
+ai_tools_used:
+  - "Gemini"
+  - "Claude"
+
+ai_usage_summary: |
+  Used Gemini for code design and Claude for model structure review.
+  No candidate data was shared with external APIs during ranking execution.
+
+# ============================================================================
+# Approach summary
+# ============================================================================
+methodology_summary: |
+  A hybrid ranker utilizing precomputed SentenceTransformer (all-MiniLM-L6-v2) embeddings 
+  combined with keyword overlap matching, years-of-experience matching, and location hybrid 
+  filters. Integrates a strict logic-based honeypot timeline/skill duration filter to avoid 
+  disqualification. Incorporates platform engagement signals (recruiter response rate, activity 
+  recency, and notice period) as multipliers to weight active and available candidates.
+
+# ============================================================================
+# Declarations
+# ============================================================================
+declarations:
+  read_submission_spec: true
+  code_is_original_work: true
+  no_collusion: true
+  honeypot_check_done: true
+  reproduction_tested: true

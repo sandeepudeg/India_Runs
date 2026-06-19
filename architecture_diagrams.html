@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Architecture & Workflow Diagrams</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .diagram-container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        h2 {
+            border-bottom: 2px solid #eee;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+            color: #2c3e50;
+            text-align: left;
+        }
+    </style>
+    <!-- Include Mermaid JS from CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.4.0/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+    </script>
+</head>
+<body>
+
+    <h1>Redrob Hackathon - Solution Diagrams</h1>
+    <p><em>Right-click on any diagram to copy the image or screenshot it for your PowerPoint presentation.</em></p>
+
+    <div class="diagram-container">
+        <h2>1. End-to-End Workflow</h2>
+        <div class="mermaid">
+            graph TD
+                A([Input: candidates.jsonl]) --> B(Parse JSON)
+                B --> C{Is Honeypot?}
+                C -->|Yes| D[Discard Candidate]
+                C -->|No| E[Fetch Precomputed Embeddings]
+                
+                E --> F[Calculate Base Score]
+                F -->|Semantic: Cosine Similarity| G[70% Weight]
+                F -->|Lexical: Keyword Overlap| H[30% Weight]
+                
+                G --> I(Aggregate Base Score)
+                H --> I
+                
+                I --> J[Apply Signal Multipliers]
+                J -->|Experience, Location, Recency| K(Adjust Score)
+                J -->|Notice Period, Response Rate| K
+                
+                K --> L(Sort Candidates Descending)
+                L --> M(Select Top 100)
+                M --> N[Generate Factual Reasonings]
+                N --> O([Output: submission.csv])
+
+                style A fill:#e1f5fe,stroke:#03a9f4,stroke-width:2px
+                style O fill:#e8f5e9,stroke:#4caf50,stroke-width:2px
+                style C fill:#fff3e0,stroke:#ff9800,stroke-width:2px
+                style D fill:#ffebee,stroke:#f44336,stroke-width:2px
+        </div>
+    </div>
+
+    <div class="diagram-container">
+        <h2>2. System Architecture</h2>
+        <div class="mermaid">
+            graph LR
+                subgraph Data Input
+                    JD[Job Description / Target Profile]
+                    CAND[Candidate JSONL Files]
+                end
+
+                subgraph Offline Precomputation Layer
+                    EMB[sentence-transformers: all-MiniLM-L6-v2]
+                    NPZ[(candidate_embeddings.npz)]
+                    CAND -.-> EMB
+                    EMB -.-> NPZ
+                end
+
+                subgraph Runtime Inference Engine
+                    PARSE[JSON Parser]
+                    
+                    subgraph Validation Module
+                        HP[honeypot.py: Timeline Checks]
+                    end
+                    
+                    subgraph Scoring Module
+                        SEM[Semantic Scorer]
+                        LEX[Lexical Scorer]
+                        MULT[Heuristic Multipliers]
+                    end
+                    
+                    subgraph Output Module
+                        REAS[Reasoning Generator]
+                        CSV[CSV Writer]
+                    end
+                end
+
+                CAND --> PARSE
+                PARSE --> HP
+                HP -->|Valid Candidates| SEM
+                HP -->|Valid Candidates| LEX
+                NPZ --> SEM
+                JD --> SEM
+                
+                SEM --> MULT
+                LEX --> MULT
+                
+                MULT --> REAS
+                REAS --> CSV
+                CSV --> FINAL([submission.csv])
+
+                style NPZ fill:#f3e5f5,stroke:#9c27b0,stroke-width:2px
+                style HP fill:#fff3e0,stroke:#ff9800,stroke-width:2px
+                style FINAL fill:#e8f5e9,stroke:#4caf50,stroke-width:2px
+        </div>
+    </div>
+
+</body>
+</html>
